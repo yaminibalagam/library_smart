@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Library — Book Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="stylesheet" href="catalog-styles.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Smart Library — Collection Records</div>
+    <h1 class="title">What's actually <em>on the shelf</em></h1>
+    <p class="subtitle">The full book catalog — every title we own, how many copies, and what it's worth, across GATE prep, engineering, coding, history, and story books in multiple languages.</p>
+    <div class="hero-meta">
+      <span>Catalog size: <b id="bookCount"></b> titles</span>
+      <span>As of: <b id="asOfDate"></b></span>
+      <a href="index.html" style="text-decoration:underline; color:var(--brass-light);">← Back to circulation dashboard</a>
+      <a href="members.html" style="text-decoration:underline; color:var(--brass-light);">Manage members →</a>
+    </div>
+  </header>
+
+  <div class="stats" id="statsRow"></div>
+
+  <section id="overview">
+    <div class="section-head">
+      <div>
+        <h2>Collection at a glance</h2>
+        <div class="desc">How the catalog breaks down by genre and by language.</div>
+      </div>
+      <div class="section-num">01 / Overview</div>
+    </div>
+    <div class="charts-grid">
+      <div class="panel">
+        <h3>Titles by genre</h3>
+        <div class="panel-sub">Count of distinct titles per genre (top 12)</div>
+        <div class="chart-box tall"><canvas id="genreChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Titles by language</h3>
+        <div class="panel-sub">How the collection splits across languages</div>
+        <div class="chart-box tall"><canvas id="authorChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalog">
+    <div class="section-head">
+      <div>
+        <h2>Full catalog</h2>
+        <div class="desc">Every book we own, searchable, filterable, and sortable.</div>
+      </div>
+      <div class="section-num" id="resultCount">02 / Catalog</div>
+    </div>
+
+    <div class="storage-note">📌 Books you add here are saved in this browser (localStorage) — they'll still be here next time you open the page, but they won't appear on a different computer or browser.</div>
+
+    <div class="add-toggle-row">
+      <button class="btn-brass" id="toggleAddBook" type="button">+ Add a new book</button>
+    </div>
+
+    <form class="add-panel" id="addBookPanel">
+      <h3>Add a new book to the catalog</h3>
+      <div class="panel-sub">Fill in the details below — it'll show up in the catalog immediately.</div>
+      <div class="add-grid">
+        <label>Title
+          <input type="text" id="fTitle" required placeholder="Book title">
+        </label>
+        <label>Author
+          <input type="text" id="fAuthor" required placeholder="Author name">
+        </label>
+        <label>Genre
+          <input type="text" id="fGenre" list="genreOptions" required placeholder="e.g. Coding/Programming">
+          <datalist id="genreOptions"></datalist>
+        </label>
+        <label>Language
+          <input type="text" id="fLanguage" list="languageOptions" required placeholder="e.g. Telugu">
+          <datalist id="languageOptions"></datalist>
+        </label>
+        <label>Publish year
+          <input type="number" id="fYear" required placeholder="2024">
+        </label>
+        <label>Copies owned
+          <input type="number" id="fCopies" required min="1" placeholder="10">
+        </label>
+        <label>Cost per copy (₹)
+          <input type="number" id="fCost" required min="0" placeholder="499">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn-brass" type="submit">Save book</button>
+        <button class="btn-outline" type="button" id="cancelAddBook">Cancel</button>
+        <span class="form-msg" id="addBookMsg"></span>
+      </div>
+    </form>
+
+    <div class="catalog-toolbar">
+      <input type="text" id="catalogSearch" placeholder="Search by title, author, or genre…">
+      <select id="genreFilter">
+        <option value="all">All genres</option>
+      </select>
+      <select id="languageFilter">
+        <option value="all">All languages</option>
+      </select>
+      <select id="catalogSort">
+        <option value="title">Sort: Title (A–Z)</option>
+        <option value="author">Sort: Author (A–Z)</option>
+        <option value="year">Sort: Year published</option>
+        <option value="copies">Sort: Copies owned (high–low)</option>
+        <option value="value">Sort: Collection value (high–low)</option>
+      </select>
+    </div>
+
+    <div class="inv-grid" id="catalogGrid"></div>
+  </section>
+
+  <footer>
+    Smart Library Catalog — generated from books_catalog.csv. Edit data_generator.py to add or remove titles.
+  </footer>
+</div>
+
+<div id="borrowModalOverlay" style="display:none; position:fixed; inset:0; background:rgba(15,25,20,0.65); z-index:50; align-items:center; justify-content:center;">
+  <form id="borrowForm" style="background:var(--paper); border-radius:2px; padding:26px 28px; width:min(420px,90vw); box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);">
+    <h3 style="font-family:var(--font-display); font-size:19px; margin-bottom:4px; color:var(--ink);">Borrow "<span id="borrowBookTitle"></span>"</h3>
+    <div class="panel-sub" style="margin-bottom:16px;">Pick the member borrowing this book. Due date is set 14 days from today.</div>
+    <label style="display:flex; flex-direction:column; gap:5px; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:16px;">
+      Member
+      <select id="borrowMemberSelect" required style="font-family:var(--font-body); font-size:13px; padding:9px 12px; border-radius:2px; border:1px solid var(--rule-dark); background:var(--bg-2); color:var(--paper);"></select>
+    </label>
+    <div class="form-actions">
+      <button class="btn-brass" type="submit">Confirm borrow</button>
+      <button class="btn-outline" type="button" id="cancelBorrow" style="color:var(--ink); border-color:var(--rule-dark);">Cancel</button>
+      <span class="form-msg" id="borrowMsg"></span>
+    </div>
+  </form>
+</div>
+
+<script src="catalog-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Library — Members</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="catalog-styles.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Smart Library — Membership Records</div>
+    <h1 class="title">Who's <em>part of</em> the library</h1>
+    <p class="subtitle">Register new members and keep track of everyone with a library card.</p>
+    <div class="hero-meta">
+      <span>Members: <b id="memberCount"></b></span>
+      <span>As of: <b id="asOfDate"></b></span>
+      <a href="index.html" style="text-decoration:underline; color:var(--brass-light);">← Circulation dashboard</a>
+      <a href="catalog.html" style="text-decoration:underline; color:var(--brass-light);">Book catalog →</a>
+    </div>
+  </header>
+
+  <div class="stats" id="statsRow"></div>
+
+  <section id="members">
+    <div class="section-head">
+      <div>
+        <h2>Member directory</h2>
+        <div class="desc">Everyone registered with the library.</div>
+      </div>
+      <div class="section-num" id="resultCount">01 / Members</div>
+    </div>
+
+    <div class="storage-note">📌 Members you add here are saved in this browser (localStorage) — they'll still be here next time you open the page, but they won't appear on a different computer or browser.</div>
+
+    <div class="add-toggle-row">
+      <button class="btn-brass" id="toggleAddMember" type="button">+ Register a new member</button>
+    </div>
+
+    <form class="add-panel" id="addMemberPanel">
+      <h3>Register a new member</h3>
+      <div class="panel-sub">Fill in their details to issue a library membership.</div>
+      <div class="add-grid">
+        <label>Full name
+          <input type="text" id="mName" required placeholder="Member's full name">
+        </label>
+        <label>Email
+          <input type="email" id="mEmail" required placeholder="name@example.com">
+        </label>
+        <label>Phone
+          <input type="tel" id="mPhone" required placeholder="10-digit number">
+        </label>
+        <label>Membership type
+          <select id="mType" required>
+            <option value="Standard">Standard</option>
+            <option value="Student">Student</option>
+            <option value="Premium">Premium</option>
+          </select>
+        </label>
+        <label>Join date
+          <input type="date" id="mJoinDate" required>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn-brass" type="submit">Register member</button>
+        <button class="btn-outline" type="button" id="cancelAddMember">Cancel</button>
+        <span class="form-msg" id="addMemberMsg"></span>
+      </div>
+    </form>
+
+    <div class="catalog-toolbar">
+      <input type="text" id="memberSearch" placeholder="Search by name, email, or phone…">
+      <select id="typeFilter">
+        <option value="all">All membership types</option>
+      </select>
+      <select id="memberSort">
+        <option value="name">Sort: Name (A–Z)</option>
+        <option value="joinDate">Sort: Join date (newest first)</option>
+        <option value="type">Sort: Membership type</option>
+      </select>
+    </div>
+
+    <div class="inv-grid" id="memberGrid"></div>
+  </section>
+
+  <footer>
+    Smart Library Membership Records — saved locally in your browser.
+  </footer>
+</div>
+
+<script src="members-script.js"></script>
+</body>
+</html>

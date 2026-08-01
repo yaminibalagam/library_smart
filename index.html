@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Library — Circulation Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Circulation Desk · Live Ledger</div>
+    <h1 class="title">AI Smart Library <em>Management</em> &amp; Book Demand Dashboard</h1>
+    <p class="subtitle">Every title on the shelf, every card in the drawer. Track who has what, when it's due back, and which books the building can't keep in stock.</p>
+    <div class="hero-meta">
+      <span>Catalog as of <b id="asOfDate">—</b></span>
+      <span>Branch: <b>Willow Hollow Public Library</b></span>
+      <a href="catalog.html" style="text-decoration:underline; color:var(--brass-light);">View full book catalog →</a>
+      <a href="members.html" style="text-decoration:underline; color:var(--brass-light);">Manage members →</a>
+    </div>
+  </header>
+
+  <div class="stats" id="statsRow"></div>
+
+  <section id="liveCirculation">
+    <div class="section-head">
+      <div>
+        <h2>Live circulation</h2>
+        <div class="desc">Real checkouts made from the book catalog — borrow a book there and it shows up here.</div>
+      </div>
+      <div class="section-num" id="liveResultCount">Live Ledger</div>
+    </div>
+
+    <div class="catalog-toolbar">
+      <input type="text" id="liveLedgerSearch" placeholder="Search borrower or book title…">
+      <select id="liveLedgerFilter">
+        <option value="all">All statuses</option>
+        <option value="Borrowed">Currently borrowed</option>
+        <option value="Overdue">Overdue</option>
+        <option value="Returned">Returned</option>
+      </select>
+    </div>
+
+    <div class="checkout-card">
+      <div class="cc-head">
+        <h3>Active Checkouts</h3>
+        <div class="cc-stamp" id="liveCcStamp">— records</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ledger" id="liveLedgerTable">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Borrower</th>
+              <th>Borrowed</th>
+              <th>Due back</th>
+              <th>Returned</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="liveLedgerBody"></tbody>
+        </table>
+      </div>
+      <div class="cc-foot">
+        <span>Sorted by borrow date, most recent first</span>
+        <span id="liveLedgerFootCount"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="ledgerSection">
+    <div class="section-head">
+      <div>
+        <h2>Who has what <span style="font-size:12px; color:var(--ink-soft); font-weight:400;">(sample data)</span></h2>
+        <div class="desc">Demo checkout history for the dashboard. Search by borrower or title. Overdue cards are stamped in red.</div>
+      </div>
+      <div class="section-num">Checkout Ledger</div>
+    </div>
+
+    <div class="catalog-toolbar">
+      <input type="text" id="ledgerSearch" placeholder="Search borrower or book title…">
+      <select id="ledgerFilter">
+        <option value="all">All statuses</option>
+        <option value="borrowed">Currently borrowed</option>
+        <option value="overdue">Overdue</option>
+        <option value="returned">Returned</option>
+      </select>
+    </div>
+
+    <div class="checkout-card">
+      <div class="cc-head">
+        <h3>Checkout Card Catalog</h3>
+        <div class="cc-stamp" id="resultCount">— records</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ledger" id="ledgerTable">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Borrower</th>
+              <th>Borrowed</th>
+              <th>Due back</th>
+              <th>Returned</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+      <div class="cc-foot">
+        <span>Sorted by borrow date, most recent first</span>
+        <span id="ledgerFootCount"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="trendsSection">
+    <div class="section-head">
+      <div>
+        <h2>Borrowing trends &amp; demand</h2>
+        <div class="desc">Monthly circulation, genre mix, and the titles patrons are asking for most.</div>
+      </div>
+      <div class="section-num">Analytics</div>
+    </div>
+    <div class="charts-grid">
+      <div class="panel">
+        <h3>Checkouts per month</h3>
+        <div class="panel-sub">Total books borrowed across the last 7 months</div>
+        <div class="chart-box tall"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Borrowing by genre</h3>
+        <div class="panel-sub">Share of checkouts this year</div>
+        <div class="chart-box tall"><canvas id="genreChart"></canvas></div>
+      </div>
+    </div>
+    <div class="charts-grid" style="margin-top:18px; grid-template-columns: 1fr;">
+      <div class="panel">
+        <h3>Most in-demand titles</h3>
+        <div class="panel-sub">Ranked by total checkouts — a signal for what to restock</div>
+        <div class="chart-box"><canvas id="demandChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalogSection">
+    <div class="section-head">
+      <div>
+        <h2>Full book catalog</h2>
+        <div class="desc">Every title in the collection — author, year published, and genre. Search to find a book fast.</div>
+      </div>
+      <div class="section-num">Catalog · <span id="catalogCount"></span> titles</div>
+    </div>
+
+    <div class="catalog-toolbar">
+      <input type="text" id="catalogSearch" placeholder="Search title, author, or genre…">
+      <select id="catalogSort">
+        <option value="title">Sort: Title (A–Z)</option>
+        <option value="author">Sort: Author (A–Z)</option>
+        <option value="year">Sort: Year published</option>
+        <option value="genre">Sort: Genre</option>
+      </select>
+    </div>
+
+    <div class="checkout-card">
+      <div class="cc-head">
+        <h3>Card Catalog</h3>
+        <div class="cc-stamp">All titles</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ledger" id="catalogTable">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Year published</th>
+              <th>Genre</th>
+              <th>Copies owned</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="inventorySection">
+    <div class="section-head">
+      <div>
+        <h2>Shelf inventory</h2>
+        <div class="desc">Copies on hand across the collection. Red edge means low stock relative to demand.</div>
+      </div>
+      <div class="section-num">Collection · <span id="bookCount"></span> titles</div>
+    </div>
+    <div class="inv-grid" id="inventoryGrid"></div>
+  </section>
+
+  <footer>
+    Smart Library Dashboard — sample data for demonstration. Swap in your own checkout CSV to make it live.
+  </footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
