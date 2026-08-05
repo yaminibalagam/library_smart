@@ -543,6 +543,18 @@ genreFilter.addEventListener('change', renderCatalog);
 languageFilter.addEventListener('change', renderCatalog);
 catalogSort.addEventListener('change', renderCatalog);
 
+// Deep-link support: catalog.html?q=Some+Title jumps in with that search
+// pre-filled (used by the AI Recommend page's "View in catalog" links).
+(function applyDeepLinkSearch(){
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get('q');
+  if(q){
+    catalogSearch.value = q;
+    renderCatalog();
+    catalogSearch.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+})();
+
 /* ======================= ADD A NEW BOOK (saved to localStorage) ======================= */
 const toggleAddBook = document.getElementById('toggleAddBook');
 const addBookPanel = document.getElementById('addBookPanel');
